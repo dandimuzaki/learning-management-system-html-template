@@ -10,9 +10,10 @@ import (
 type SubmissionRepo interface {
 	CountByStudentAndAssignment(studentID, assignmentID int) (int64, error)
 	Create(submission *model.Submission) error
-	GetAllWithStudentAndAssignment() ([]model.Submission, error)
+	GetAllWithStudentAndAssignment(lecturerId int) ([]model.Submission, error)
 	FindByStudentAndAssignment(studentID, assignmentID int) (*model.Submission, error)
 	UpdateGrade(sub *model.Submission) error
+	GetStudentSubmissions(studentID int) ([]model.Submission, error)
 }
 
 type submissionRepo struct {
@@ -35,17 +36,18 @@ func (r *submissionRepo) Create(sub *model.Submission) error {
 	return err
 }
 
-func (r *submissionRepo) GetAllWithStudentAndAssignment() ([]model.Submission, error) {
+func (r *submissionRepo) GetAllWithStudentAndAssignment(lecturerId int) ([]model.Submission, error) {
 	query := `
 		SELECT s.id, s.assignment_id, s.student_id, u.name as student_name,
 		       a.title as assignment_title, s.file_url, s.status, s.grade
 		FROM submissions s
 		JOIN users u ON s.student_id = u.id
 		JOIN assignments a ON s.assignment_id = a.id
+		WHERE a.lecturer_id = $1
 		ORDER BY s.submitted_at DESC
 	`
 
-	rows, err := r.db.Query(context.Background(), query)
+	rows, err := r.db.Query(context.Background(), query, lecturerId)
 	if err != nil {
 		return nil, err
 	}
@@ -93,4 +95,34 @@ func (r *submissionRepo) UpdateGrade(sub *model.Submission) error {
 	query := `UPDATE submissions SET grade = $1 WHERE student_id = $2 AND assignment_id = $3`
 	_, err := r.db.Exec(context.Background(), query, sub.Grade, sub.StudentID, sub.AssignmentID)
 	return err
+}
+
+func (r *submissionRepo) GetStudentSubmissions(studentID int) ([]model.Submission, error) {
+	query := `
+		SELECT s.id, s.assignment_id, s.student_id, u.name as student_name,
+		       a.title as assignment_title, s.file_url, s.status, s.grade
+		FROM submissions s
+		JOIN users u ON s.student_id = u.id
+		JOIN assignments a ON s.assignment_id = a.id
+		WHERE s.student_id = $1
+		ORDER BY s.submitted_at DESC
+	`
+
+	rows, err := r.db.Query(context.Background(), query, studentID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var submissions []model.Submission
+	for rows.Next() {
+		var s model.Submission
+		err := rows.Scan(&s.ID, &s.AssignmentID, &s.StudentID, &s.StudentName, &s.AssignmentTitle, &s.FileURL, &s.Status, &s.Grade)
+		if err != nil {
+			return nil, err
+		}
+		submissions = append(submissions, s)
+	}
+	fmt.Printf("data %+v", submissions)
+	return submissions, nil
 }

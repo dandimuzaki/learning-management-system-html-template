@@ -27,6 +27,11 @@ func (AssignmentHandler *AssignmentHandler) List(w http.ResponseWriter, r *http.
 		return
 	}
 
+	// type display struct {
+	// 	Display
+	// 	Assignments []model.Assignment
+	// }
+
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := AssignmentHandler.Templates.ExecuteTemplate(w, "assignment", assignments); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -39,8 +44,6 @@ func (AssignmentHandler *AssignmentHandler) SubmitView(w http.ResponseWriter, r 
 	assignmentIDStr := r.URL.Query().Get("assignment_id")
 
 	assignmentID, _ := strconv.Atoi(assignmentIDStr)
-
-	fmt.Println("id :", assignmentID)
 
 	assignment, err := AssignmentHandler.AssignmentService.GetAssignmentByID(assignmentID)
 	if err != nil {

@@ -5,8 +5,10 @@
     <h2>Nilai Tugas Mahasiswa</h2>
     <p>Nama Mahasiswa: Andi Saputra</p>
     <p>Status Pengumpulan: Terlambat</p>
-    <form action="#" method="POST">
+    <form action="/lecturer/grade" method="POST">
       <label for="grade">Nilai (0–100):</label>
+      <input type="hidden" name="student_id" value="{{.StudentID}}">
+      <input type="hidden" name="assignment_id" value="{{.AssignmentID}}">
       <input type="number" id="grade" name="grade" min="0" max="100" required />
       <button type="submit">Submit Nilai</button>
     </form>

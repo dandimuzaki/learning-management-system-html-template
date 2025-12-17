@@ -1,0 +1,42 @@
+{{ define "submission" }}
+  {{ template "base" . }}
+
+  <main class="container">
+    <h2>Daftar Pengumpulan Tugas</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Tanggal Pengumpulan</th>
+          <th>Nama Siswa</th>
+          <th>Judul Tugas</th>
+          <th>File URL</th>
+          <th>Status</th>
+          <th>Nilai</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .}}
+        <tr>
+          <td>{{.SubmittedAt}}</td>
+          <td>{{.StudentName}}</td>
+          <td>{{.AssignmentTitle}}</td>
+          <td>{{.FileURL}}</td>
+          <td>{{.Status}}</td>
+          <td>{{.Grade}}</td>
+          <td>
+            <form action="/lecturer/grade" method="GET" style="margin: 0;">
+              <input type="hidden" name="student_id" value="{{.StudentID}}">
+              <input type="hidden" name="assignment_id" value="{{.AssignmentID}}">
+              <button type="submit">Update Nilai</button>
+            </form>
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </main>
+
+  {{ template "footer" . }}
+  {{ template "lastfooter" . }}
+{{ end }}

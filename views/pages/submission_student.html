@@ -1,0 +1,32 @@
+{{ define "submission_student" }}
+  {{ template "base" . }}
+
+  <main class="container">
+    <h2>Daftar Nilai</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Tanggal Pengumpulan</th>
+          <th>Judul Tugas</th>
+          <th>File URL</th>
+          <th>Status</th>
+          <th>Nilai</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .}}
+        <tr>
+          <td>{{.SubmittedAt}}</td>
+          <td>{{.AssignmentTitle}}</td>
+          <td>{{.FileURL}}</td>
+          <td>{{.Status}}</td>
+          <td>{{.Grade}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </main>
+
+  {{ template "footer" . }}
+  {{ template "lastfooter" . }}
+{{ end }}

@@ -8,8 +8,10 @@ import (
 )
 
 type SubmissionService interface {
-	GetAllSubmissions() ([]model.Submission, error)
+	GetAllSubmissions(lecturerId int) ([]model.Submission, error)
 	GradeSubmission(studentID, assignmentID int, grade float64) error
+	FindSubmission(studentID, assignmentID int) (*model.Submission, error)
+	GetStudentSubmissions(studentID int) ([]model.Submission, error)
 }
 
 type submissionService struct {
@@ -22,11 +24,19 @@ func NewSubmissionService(subRepo repository.Repository) SubmissionService {
 	}
 }
 
-func (submissionService *submissionService) GetAllSubmissions() ([]model.Submission, error) {
-	return submissionService.Repo.SubmissionRepo.GetAllWithStudentAndAssignment()
+func (submissionService *submissionService) GetAllSubmissions(lecturerId int) ([]model.Submission, error) {
+	return submissionService.Repo.SubmissionRepo.GetAllWithStudentAndAssignment(lecturerId)
 }
 
-func (s *submissionService) GradeSubmission(studentID, assignmentID int, grade float64) error {
+func (submissionService *submissionService) GetStudentSubmissions(studentID int) ([]model.Submission, error) {
+	return submissionService.Repo.SubmissionRepo.GetStudentSubmissions(studentID)
+}
+
+func (submissionService *submissionService) FindSubmission(studentID, assignmentID int) (*model.Submission, error) {
+	return submissionService.Repo.SubmissionRepo.FindByStudentAndAssignment(studentID, assignmentID)
+}
+
+func (s *submissionService) GradeSubmission(studentID, assignmentID int, grade float64) error {	
 	// Cek apakah submission-nya ada
 	sub, err := s.Repo.SubmissionRepo.FindByStudentAndAssignment(studentID, assignmentID)
 	if err != nil {
@@ -35,5 +45,8 @@ func (s *submissionService) GradeSubmission(studentID, assignmentID int, grade f
 
 	// Update nilai
 	sub.Grade = &grade
+	fmt.Println(studentID, assignmentID)
+	fmt.Println(sub)
+	
 	return s.Repo.SubmissionRepo.UpdateGrade(sub)
 }
